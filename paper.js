@@ -32,9 +32,30 @@ async function change(method,body,next) {
   await loadData(next);
 }
 el('outline').onchange = () => change('PATCH',{recipient:currentRecipient,outline:el('outline').value},currentRecipient);
+const deleteDialog = el('delete-dialog');
+const phrase = el('delete-phrase');
+const confirmDelete = el('delete-confirm');
 el('clear-all').onclick = () => {
   el('settings').open = false;
-  if (confirm('모든 페이지와 모든 카드를 삭제 하시겠습니까?')) change('DELETE',{scope:'all',confirmAll:true},'');
+  phrase.value = '';
+  confirmDelete.disabled = true;
+  deleteDialog.showModal();
+};
+phrase.oninput = () => {
+  confirmDelete.disabled = phrase.value !== '전체 삭제';
+};
+el('delete-cancel').onclick = () => deleteDialog.close();
+confirmDelete.onclick = async () => {
+  if (!deleteDialog.open || phrase.value !== '전체 삭제') return;
+  const confirmation = phrase.value;
+  confirmDelete.disabled = true;
+  deleteDialog.close();
+  el('clear-all').disabled = true;
+  try {
+    await change('DELETE', {scope:'all', confirmation}, '');
+  } finally {
+    el('clear-all').disabled = false;
+  }
 };
 function removeButton(label,action) {
   const b = document.createElement('button');

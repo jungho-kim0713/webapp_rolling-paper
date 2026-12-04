@@ -58,6 +58,16 @@
       </button>
     <details id="settings"><summary aria-label="설정" title="설정">⚙</summary><div><label>페이지 윤곽 <select id="outline"></select></label><button id="print-page">인쇄</button><button id="save-page">이미지 저장</button><button id="clear-all">페이지 전체 삭제</button></div></details></div>
   </header>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" class="m-auto rounded-2xl p-6 shadow-xl">
+    <h2 id="delete-title" class="text-lg font-bold">페이지 전체 삭제</h2>
+    <p class="my-3 text-sm">모든 주인공의 페이지와 카드가 삭제됩니다.<br>삭제한 내용은 복구할 수 없습니다.</p>
+    <label for="delete-phrase" class="text-sm">계속하려면 <strong>전체 삭제</strong>를 입력하세요.</label>
+    <input id="delete-phrase" autocomplete="off" autofocus class="block w-full mt-2 rounded-lg border p-2">
+    <div class="flex justify-end gap-3 mt-5">
+      <button id="delete-cancel" class="px-4 py-2">취소</button>
+      <button id="delete-confirm" disabled class="rounded-lg bg-red-600 px-5 py-2 text-white disabled:opacity-40 disabled:cursor-not-allowed">확인</button>
+    </div>
+  </dialog>
 
   <!-- 메인 롤링페이퍼 원형 캔버스 영역 -->
   <main class="flex-1 overflow-auto relative flex items-center justify-center p-4">

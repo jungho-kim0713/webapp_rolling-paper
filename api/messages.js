@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     } else if (req.method === 'DELETE') {
       if (body.scope === 'card' && body.id != null && recipient) await sql`DELETE FROM rolling_papers WHERE id = ${body.id} AND recipient = ${recipient}`;
       else if (body.scope === 'page' && recipient) await sql`DELETE FROM rolling_pages WHERE recipient = ${recipient}`;
-      else if (body.scope === 'all' && body.confirmAll === true) await sql`DELETE FROM rolling_pages`;
+      else if (body.scope === 'all' && body.confirmation === '전체 삭제') await sql`DELETE FROM rolling_pages`;
       else return res.status(400).json({error:'삭제 대상을 확인하세요.'});
     } else return res.status(405).json({error:'지원하지 않는 요청입니다.'});
     return res.status(200).json({ok:true});
