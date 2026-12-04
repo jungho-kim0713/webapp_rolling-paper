@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>우리 반 롤링페이퍼</title>
+  <title>롤링 페이퍼</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -36,6 +36,7 @@
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
     }
   </style>
+<link rel="stylesheet" href="/paper.css">
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col">
 
@@ -44,7 +45,7 @@
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <span class="text-2xl">💌</span>
-        <h1 class="text-xl font-bold text-slate-800 font-cute tracking-wide">우리 반 롤링페이퍼</h1>
+        <h1 class="text-xl font-bold text-slate-800 font-cute tracking-wide">롤링 페이퍼</h1>
       </div>
 
       <!-- 친구 이름 목록 버튼들 -->
@@ -55,7 +56,7 @@
       <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-sm transition">
         + 롤링페이퍼 쓰기
       </button>
-    </div>
+    <details id="settings"><summary aria-label="설정" title="설정">⚙</summary><div><label>페이지 윤곽 <select id="outline"></select></label><button id="print-page">인쇄</button><button id="save-page">이미지 저장</button><button id="clear-all">페이지 전체 삭제</button></div></details></div>
   </header>
 
   <!-- 메인 롤링페이퍼 원형 캔버스 영역 -->
@@ -94,22 +95,36 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">메시지 내용 (70자 이내 권장)</label>
-          <textarea id="input-message" required maxlength="80" rows="3" placeholder="친구에게 따뜻한 한마디를 남겨줘!" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none resize-none"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">메시지 내용 (300자 이내)</label>
+          <textarea id="input-message" required maxlength="300" rows="3" placeholder="친구에게 따뜻한 한마디를 남겨줘!" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none resize-none"></textarea>
         </div>
 
         <!-- 배경색 선택 -->
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">동그라미 배경색</label>
-          <div class="flex gap-3" id="color-options">
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">카드 배경색</label>
+          <div class="flex flex-wrap gap-3" id="color-options">
             <label class="cursor-pointer"><input type="radio" name="bg_color" value="#FEF08A" checked class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#FEF08A] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
             <label class="cursor-pointer"><input type="radio" name="bg_color" value="#FBCFE8" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#FBCFE8] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
             <label class="cursor-pointer"><input type="radio" name="bg_color" value="#BAE6FD" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#BAE6FD] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
             <label class="cursor-pointer"><input type="radio" name="bg_color" value="#BBF7D0" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#BBF7D0] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
             <label class="cursor-pointer"><input type="radio" name="bg_color" value="#E9D5FF" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#E9D5FF] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
+            <label title="피치" class="cursor-pointer"><input aria-label="피치" type="radio" name="bg_color" value="#FFDAB9" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#FFDAB9] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
+            <label title="민트 블루" class="cursor-pointer"><input aria-label="민트 블루" type="radio" name="bg_color" value="#B2F5EA" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#B2F5EA] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
+            <label title="코랄" class="cursor-pointer"><input aria-label="코랄" type="radio" name="bg_color" value="#FFC4C4" class="sr-only peer"><div class="w-8 h-8 rounded-full bg-[#FFC4C4] border-2 border-transparent peer-checked:border-slate-800 peer-checked:scale-110 transition"></div></label>
           </div>
+          <details id="rgb-picker">
+            <summary>직접 색상 선택 · RGB <span id="hex-color"></span></summary>
+            <div class="channels">
+              <label>R <input type="number" min="0" max="255" id="red"></label>
+              <label>G <input type="number" min="0" max="255" id="green"></label>
+              <label>B <input type="number" min="0" max="255" id="blue"></label>
+            </div>
+            <label>고정할 색 <select id="fixed-channel"><option value="0">R</option><option value="1">G</option><option value="2">B</option></select></label>
+            <input type="range" min="0" max="255" id="fixed-value" aria-label="고정 색상 값">
+            <div id="plane-label"></div>
+            <canvas width="256" height="256" id="color-plane" aria-label="두 색상 값 선택"></canvas>
+          </details>
         </div>
-
         <!-- 테두리 스타일 선택 -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">테두리 디자인</label>
@@ -133,6 +148,13 @@
           </div>
         </div>
 
+        <fieldset id="hero-options" class="paper-options" hidden>
+          <label>이름 글씨체<select id="name-font"></select></label>
+          <label>이름 크기<select id="name-size"></select></label>
+          <label>이름 색상<input type="color" id="name-color"></label>
+          <label>메시지 색상<input type="color" id="message-color"></label>
+        </fieldset>
+        <fieldset class="paper-options"><label>카드 모양<select id="shape"></select></label><label>글씨 크기<select id="size"></select></label><label>글씨체<select id="font"></select></label><label>페이지 전체 윤곽<select id="draft-outline"></select></label></fieldset><output id="sample"></output>
         <button type="submit" id="submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl shadow transition">
           롤링페이퍼 붙이기
         </button>
@@ -140,21 +162,25 @@
     </div>
   </div>
 
+  <script src="/paper.js"></script>
   <script>
-    let currentRecipient = '';
+    let currentRecipient = ''; let latestRead = 0;
 
     // 1. 서버에서 데이터 불러오기
     async function loadData(recipient = '') {
+      const request = ++latestRead;
       try {
         const url = recipient ? `/api/messages?recipient=${encodeURIComponent(recipient)}` : '/api/messages';
         const res = await fetch(url);
-        const data = await res.json();
+        if (!res.ok) throw Error('조회 실패');
+        const data = await res.json(); if (request !== latestRead) return;
 
         if (data.recipients && data.recipients.length > 0) {
-          currentRecipient = recipient || data.recipients[0];
+          currentRecipient = data.recipient; selectOutline(data.outline); renderHero(data.hero, data.diameter);
           renderTabs(data.recipients, currentRecipient);
           renderCanvas(currentRecipient, data.messages || []);
         } else {
+          currentRecipient = ''; renderHero(null); selectOutline('honey');
           document.getElementById('recipient-tabs').innerHTML = '<span class="text-sm text-slate-400">아직 작성된 롤링페이퍼가 없어요! 첫 글을 남겨보세요.</span>';
           document.getElementById('current-recipient-name').innerHTML = '첫 주인공을<br>기다려요!';
           document.getElementById('message-count').innerText = '0개의 마음';
@@ -165,111 +191,86 @@
       }
     }
 
-    // 2. 상단 친구 이름 탭 렌더링
-    function renderTabs(recipients, activeName) {
-      const container = document.getElementById('recipient-tabs');
-      container.innerHTML = recipients.map(name => {
-        const isActive = name === activeName;
-        return `
-          <button onclick="loadData('${name}')" 
-            class="px-3.5 py-1.5 rounded-full text-sm font-semibold transition shrink-0 ${
-              isActive ? 'bg-slate-800 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }">
-            🎉 ${name}
-          </button>
-        `;
-      }).join('');
-    }
-
-    // 3. 중앙 이름 & 주변 원형 카드 배치 렌더링 (핵심 수학 로직!)
-    function renderCanvas(recipient, messages) {
-      document.getElementById('current-recipient-name').innerText = recipient;
-      document.getElementById('message-count').innerText = `${messages.length}개의 마음`;
-
-      const container = document.getElementById('bubbles-container');
-      container.innerHTML = '';
-
-      const centerX = 475; // 캔버스(950px)의 정중앙 X
-      const centerY = 475; // 캔버스(950px)의 정중앙 Y
-
-      // 안쪽 궤도부터 바깥쪽 궤도로 동그랗게 퍼져 나가도록 계산
-      let ringIndex = 0;
-      let indexInRing = 0;
-      let maxInCurrentRing = 6; // 첫 번째 궤도에는 6개 배치
-
-      messages.forEach((msg, idx) => {
-        if (indexInRing >= maxInCurrentRing) {
-          ringIndex++;
-          indexInRing = 0;
-          maxInCurrentRing = 6 + ringIndex * 4; // 바깥 궤도일수록 더 많은 원 배치 (6개 -> 10개 -> 14개)
-        }
-
-        // 반지름(중심으로부터의 거리)과 각도 계산
-        const radius = 210 + ringIndex * 145;
-        const angleStep = (2 * Math.PI) / maxInCurrentRing;
-        // 궤도마다 시작 각도를 조금씩 틀어줘서 자연스러운 워드클라우드 느낌 연출
-        const angle = indexInRing * angleStep + (ringIndex * 0.4);
-
-        const x = centerX + radius * Math.cos(angle);
-        const y = centerY + radius * Math.sin(angle);
-
-        indexInRing++;
-
-        const bubble = document.createElement('div');
-        bubble.className = `paper-bubble absolute w-36 h-36 rounded-full flex flex-col items-center justify-center p-3 text-center cursor-pointer select-none ${msg.border_style}`;
-        bubble.style.backgroundColor = msg.bg_color;
-        bubble.style.left = `${x}px`;
-        bubble.style.top = `${y}px`;
-        bubble.style.transform = `translate(-50%, -50%) rotate(${(idx % 2 === 0 ? 1 : -1) * (idx % 5)}deg)`;
-        bubble.style.zIndex = 10 + idx;
-
-        bubble.innerHTML = `
-          <p class="text-xs font-medium text-slate-800 break-keep line-clamp-4 leading-snug mb-1.5">${escapeHtml(msg.message)}</p>
-          <span class="text-[11px] font-bold text-slate-600 bg-white/60 px-2 py-0.5 rounded-full">From. ${escapeHtml(msg.sender)}</span>
-        `;
-
-        container.appendChild(bubble);
-      });
-    }
-
-    // XSS 방지용 간단한 이스케이프
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
     // 4. 모달 열기/닫기
-    function openModal() {
+    let editingId = null;
+    let savedDraft;
+    function openModal(card = null) {
+      const form = el('message-form');
+      editingId = card?.id ?? null;
+      if (card) {
+        savedDraft = Array.from(form.elements, field => [field, field.value, field.checked]);
+        el('input-sender').value = card.sender;
+        el('input-message').value = card.message;
+        el('shape').value = card.shape || 'circle';
+        el('size').value = card.size || 12;
+        if (!card.font && !el('font').querySelector('[value=""]')) {
+          el('font').add(new Option('기본 글씨체', ''));
+        }
+        el('font').value = card.font || '';
+        setColor(card.bg_color);
+        for (const key of ['border_style']) {
+          if (card[key]) form.elements.namedItem(key).value = card[key];
+        }
+      }
+      configureEditor(card);
+      el('input-recipient').readOnly = !!card;
+      el('draft-outline').disabled = !!card && !card.isHero;
+      el('write-modal').querySelector('h3').textContent = card?.isHero ? '주인공 수정 ✏️' : card ? '카드 수정 ✏️' : '마음 남기기 ✏️';
+      el('submit-btn').textContent = card ? '수정 저장' : '롤링페이퍼 붙이기';
+      form.parentElement.scrollTop = 0;
+      sample();
+      document.getElementById('draft-outline').value = document.getElementById('outline').value;
       const modal = document.getElementById('write-modal');
       const recipientInput = document.getElementById('input-recipient');
-      if (currentRecipient) recipientInput.value = currentRecipient;
+      recipientInput.value = card?.recipient ?? currentRecipient;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
+    el('write-modal').addEventListener('dblclick', event => {
+      if (event.target === event.currentTarget && editingId !== null && !el('submit-btn').disabled) {
+        closeModal();
+      }
+    });
+
     function closeModal() {
+      if (savedDraft) {
+        for (const [field, value, checked] of savedDraft) {
+          if (field.type === 'radio') field.checked = checked;
+          else if (field.tagName !== 'BUTTON') field.value = value;
+        }
+        savedDraft = null;
+        drawColor(); borderPicker.drawColor();
+      }
+      editingId = null;
       const modal = document.getElementById('write-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
-    // 5. 새 메시지 저장 요청 (POST)
+    // 카드 작성 및 수정
     document.getElementById('message-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const submitBtn = document.getElementById('submit-btn');
       submitBtn.disabled = true;
-      submitBtn.innerText = '붙이는 중...';
+      const editing = editingId !== null;
+      submitBtn.innerText = '저장 중...';
 
       const payload = {
+        ...cardOptions(),
+        ...heroOptions(),
+        border_color: borderPicker.selectedColor(),
+        id: editingId,
         recipient: document.getElementById('input-recipient').value,
         sender: document.getElementById('input-sender').value,
         message: document.getElementById('input-message').value,
-        bg_color: document.querySelector('input[name="bg_color"]:checked').value,
+        bg_color: selectedColor(),
         border_style: document.querySelector('input[name="border_style"]:checked').value,
       };
 
       try {
         const res = await fetch('/api/messages', {
-          method: 'POST',
+          method: editing ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
@@ -277,15 +278,15 @@
         if (res.ok) {
           document.getElementById('input-message').value = '';
           closeModal();
-          await loadData(payload.recipient); // 방금 쓴 친구의 롤링페이퍼 화면으로 즉시 갱신
+          await loadData((payload.scope === 'hero' ? payload.sender : payload.recipient).trim()); // 방금 쓴 친구의 롤링페이퍼 화면으로 즉시 갱신
         } else {
-          alert('저장에 실패했어요.');
+          alert(res.status === 409 ? '이미 있는 주인공 이름입니다.' : '저장에 실패했어요.');
         }
       } catch (err) {
         alert('오류가 발생했습니다.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = '롤링페이퍼 붙이기';
+        submitBtn.innerText = editingId !== null ? '수정 저장' : '롤링페이퍼 붙이기';
       }
     });
 
